@@ -46,3 +46,9 @@ ssh root@SERVER 'cd /opt/oven-sore && sed -i "s/^TAG=.*/TAG=v2/" .env && docker 
 Untuk kembali ke versi lama, isi `TAG` dengan versi sebelumnya lalu jalankan `docker compose up -d --wait`. Migrasi database tidak ikut mundur.
 
 Database dan foto dicadangkan setiap hari ke `/opt/oven-sore/backups`, disimpan 14 hari. Cadangan ini masih di server yang sama.
+
+### Alamat gratis dari Vercel
+
+Proyek Vercel di `deploy/vercel` hanya meneruskan semua permintaan ke VPS lewat jalur rahasia. Aplikasi, database, dan foto tetap di VPS, jadi rilis baru tidak perlu deploy ke Vercel.
+
+Salin `vercel.example.json` menjadi `vercel.json`, isi alamat server dan kuncinya, samakan kunci itu di file Caddy, lalu jalankan `vercel deploy --prod` dari `deploy/vercel`. `vercel.json` tidak masuk Git karena berisi kunci.

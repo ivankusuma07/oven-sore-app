@@ -67,7 +67,7 @@ export function DetailPesanan({ o, toko, situs, tplBayar, aturan }: { o: Permint
         <Kartu judul="Pembeli">
           <dl className="grid gap-3">{data.map(([k, v]) => <div key={k}><dt className="text-[14px] text-redup">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl>
           <a href={linkWa(o.nomorWhatsapp, `Halo ${o.nama}, ini ${toko}. Kami menghubungi tentang pesanan ${o.nomor}.`)} target="_blank" rel="noopener" className="tombol mt-[18px] w-full bg-daun"><MessageCircle aria-hidden size={19} />Buka chat WhatsApp</a>
-          <a href={linkWa(o.nomorWhatsapp, pesanBayar)} target="_blank" rel="noopener" className="tombol-garis mt-2.5 min-h-12 w-full"><ReceiptText aria-hidden size={19} />Kirim info pembayaran</a>
+          <a href={linkWa(o.nomorWhatsapp, pesanBayar)} target="_blank" rel="noopener" className="tombol-garis mt-2.5 w-full"><ReceiptText aria-hidden size={19} />Kirim info pembayaran</a>
           <details className="mt-3"><summary className="flex min-h-11 items-center text-[15px] font-semibold">Lihat isi info pembayaran</summary><div className="rounded-[16px_16px_4px_16px] bg-[#e2f5e7] p-3.5 text-[15px] break-words whitespace-pre-line">{pesanBayar}</div></details>
         </Kartu>
       </div>

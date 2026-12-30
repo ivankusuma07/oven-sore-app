@@ -28,7 +28,7 @@ export default async function Pesanan({ searchParams }: { searchParams: Promise<
       <KepalaHalaman judul="Pesanan" />
       <div className="kartu overflow-hidden">
         <div className="flex flex-col gap-3 p-3.5">
-          <form className="flex gap-2">{status && <input type="hidden" name="status" value={status} />}<input type="search" name="cari" aria-label="Cari pesanan" placeholder="Cari nomor atau nama pembeli" defaultValue={cari} className="kolom" /><button className="tombol-garis min-h-12" aria-label="Cari"><Search aria-hidden size={20} /></button></form>
+          <form className="flex gap-2">{status && <input type="hidden" name="status" value={status} />}<input type="search" name="cari" aria-label="Cari pesanan" placeholder="Cari nomor atau nama pembeli" defaultValue={cari} className="kolom" /><button className="tombol-garis" aria-label="Cari"><Search aria-hidden size={20} /></button></form>
           <nav aria-label="Status pesanan" className="flex flex-wrap gap-1.5">
             {saring.map(([v, l, j]) => <Link key={v} href={ke({ status: v || undefined })} aria-current={(status ?? "") === v ? "true" : undefined} className={`flex min-h-11 items-center rounded-[10px] px-3.5 text-[15px] font-semibold ${(status ?? "") === v ? "bg-madu" : "hover:bg-latar"}`}>{l} {j}</Link>)}
           </nav>

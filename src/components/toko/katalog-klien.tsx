@@ -1,4 +1,5 @@
 "use client";
+import { Dropdown } from "../dropdown";
 import { Search, SearchX } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -9,6 +10,7 @@ import { KartuProduk } from "./kartu-produk";
 const SIAP = [["", "Semua"], ["siap", "Siap kirim"], ["pesan", "Pre-order"]] as const;
 const termurah = (p: ProdukToko) => Math.min(...p.varian.map((v) => v.harga), Infinity);
 
+const URUTAN = [["", "Urutan toko"], ["baru", "Terbaru"], ["murah", "Harga terendah"], ["mahal", "Harga tertinggi"]] as const;
 export function KatalogKlien({ produk, kategori }: { produk: ProdukToko[]; kategori: { nama: string; slug: string }[] }) {
   const q = useSearchParams();
   const router = useRouter();
@@ -34,11 +36,7 @@ export function KatalogKlien({ produk, kategori }: { produk: ProdukToko[]; kateg
           <Search aria-hidden size={20} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-redup" />
           <input type="search" value={f.cari} onChange={(e) => ubah({ cari: e.target.value })} placeholder="Cari kue, misalnya nastar" className="kolom pl-11" />
         </label>
-        <label><span className="sr-only">Urutkan</span>
-          <select value={f.urut} onChange={(e) => ubah({ urut: e.target.value })} className="kolom">
-            <option value="">Urutan toko</option><option value="baru">Terbaru</option><option value="murah">Harga terendah</option><option value="mahal">Harga tertinggi</option>
-          </select>
-        </label>
+        <Dropdown label="Urutkan" sembunyikanLabel nilai={f.urut} opsi={URUTAN} ubah={(v) => ubah({ urut: v })} />
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2">
         {kategori.length > 0 && <Pilihan nama="Kategori" id="kat" isi={[["", "Semua kue"], ...kategori.map((k) => [k.slug, k.nama] as const)]} nilai={f.kategori} pilih={(v) => ubah({ kategori: v })} />}

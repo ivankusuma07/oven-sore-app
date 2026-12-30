@@ -4,3 +4,5 @@ node_modules/
 media/
 *.tsbuildinfo
 next-env.d.ts
+deploy/vercel/vercel.json
+deploy/vercel/.vercel
