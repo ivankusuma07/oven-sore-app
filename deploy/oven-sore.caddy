@@ -1,4 +1,4 @@
-# Oven Sore (/opt/oven-sore). Upstream adalah alias "oven-sore-app" di jaringan "edge".
+# Oven Sore (/opt/oven-sore). Pengunjung memakai alamat Vercel; Vercel meneruskan ke sini lewat jalur rahasia.
 toko.example.com {
 	encode zstd gzip
 	header {
@@ -8,5 +8,14 @@ toko.example.com {
 		X-Frame-Options SAMEORIGIN
 		-Server
 	}
-	reverse_proxy oven-sore-app:3000
+	# Hanya Vercel yang tahu jalur ini, jadi alamat IP pengunjung yang dikirimnya bisa dipercaya.
+	handle_path /KUNCI_RAHASIA/* {
+		reverse_proxy oven-sore-app:3000 {
+			header_up X-Forwarded-Host NAMA.vercel.app
+			header_up X-Forwarded-For {header.X-Vercel-Forwarded-For}
+		}
+	}
+	handle {
+		redir https://NAMA.vercel.app{uri} 302
+	}
 }

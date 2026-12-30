@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { hapusProduk, type IsiProduk, simpanProduk, unggahFoto } from "@/lib/aksi-admin";
 import { rupiah } from "@/lib/pesan";
+import { Dropdown } from "../dropdown";
 import { Kartu, KepalaHalaman, Kolom, useSimpan } from "./ui";
 
 type F = { id: number; url: string };
@@ -70,7 +71,7 @@ export function FormProduk({ awal, foto: fotoAwal, kategori }: { awal: IsiProduk
               <Kolom label="Nama produk"><input value={d.nama} onChange={(e) => set({ nama: e.target.value })} className="kolom" /></Kolom>
               <Kolom label="Deskripsi"><textarea rows={2} value={d.deskripsi} onChange={(e) => set({ deskripsi: e.target.value })} className="kolom resize-y" /></Kolom>
               <div className="grid gap-3.5 sm:grid-cols-2">
-                <Kolom label="Kategori"><select value={d.kategori} onChange={(e) => set({ kategori: Number(e.target.value) })} className="kolom">{kategori.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}</select></Kolom>
+                <Dropdown label="Kategori" nilai={d.kategori} opsi={kategori.map((k) => [k.id, k.nama] as const)} ubah={(v) => set({ kategori: v })} />
                 <Kolom label="Satuan jual"><input value={d.satuan} onChange={(e) => set({ satuan: e.target.value })} placeholder="box, toples, loyang" className="kolom" /></Kolom>
               </div>
             </div>
@@ -82,7 +83,7 @@ export function FormProduk({ awal, foto: fotoAwal, kategori }: { awal: IsiProduk
                   <Kolom label="Nama varian"><input value={v.nama} onChange={(e) => ubahV(i, { nama: e.target.value })} className="kolom" /></Kolom>
                   <Kolom label="Harga (Rp)"><input inputMode="numeric" value={v.harga} onChange={(e) => ubahV(i, { harga: e.target.value.replace(/\D/g, "") })} className="kolom" /></Kolom>
                   <Kolom label="Stok"><input inputMode="numeric" value={v.stok} onChange={(e) => ubahV(i, { stok: e.target.value.replace(/\D/g, "") })} className="kolom" /></Kolom>
-                  <button type="button" aria-label={`Hapus varian ${v.nama}`} onClick={() => set({ varian: d.varian.filter((_, j) => j !== i) })} className="tombol-garis min-h-12"><Trash2 aria-hidden size={17} />Hapus</button>
+                  <button type="button" aria-label={`Hapus varian ${v.nama}`} onClick={() => set({ varian: d.varian.filter((_, j) => j !== i) })} className="tombol-garis"><Trash2 aria-hidden size={17} />Hapus</button>
                 </div>
               ))}
               <button type="button" onClick={() => set({ varian: [...d.varian, { nama: "", harga: "", stok: "" }] })} className="tombol-garis justify-self-start"><Plus aria-hidden size={18} />Tambah varian</button>
@@ -95,7 +96,7 @@ export function FormProduk({ awal, foto: fotoAwal, kategori }: { awal: IsiProduk
                 <div key={i} className="grid items-end gap-2.5 border-t border-garis pt-3 sm:grid-cols-[1fr_2fr_auto]">
                   <Kolom label="Nama"><input value={a.nama} onChange={(e) => ubahA(i, { nama: e.target.value })} placeholder="Rasa" className="kolom" /></Kolom>
                   <Kolom label={a.dipilihPembeli ? "Pilihan, pisahkan dengan koma" : "Isi"}><input value={a.isi} onChange={(e) => ubahA(i, { isi: e.target.value })} placeholder="Cokelat, Vanila" className="kolom" /></Kolom>
-                  <button type="button" aria-label={`Hapus atribut ${a.nama}`} onClick={() => set({ atribut: d.atribut.filter((_, j) => j !== i) })} className="tombol-garis min-h-12"><Trash2 aria-hidden size={17} />Hapus</button>
+                  <button type="button" aria-label={`Hapus atribut ${a.nama}`} onClick={() => set({ atribut: d.atribut.filter((_, j) => j !== i) })} className="tombol-garis"><Trash2 aria-hidden size={17} />Hapus</button>
                   <label className="flex min-h-11 items-center gap-2.5 text-[15px] font-semibold sm:col-span-3"><input type="checkbox" checked={a.dipilihPembeli} onChange={(e) => ubahA(i, { dipilihPembeli: e.target.checked })} className="size-5 accent-daun" />Pembeli harus memilih salah satu</label>
                 </div>
               ))}
@@ -108,7 +109,7 @@ export function FormProduk({ awal, foto: fotoAwal, kategori }: { awal: IsiProduk
               <Kolom label="Waktu membuat (hari)"><input inputMode="numeric" value={d.siap} onChange={(e) => set({ siap: e.target.value })} className="kolom" /></Kolom>
               <p className="text-[14px] text-redup sm:col-span-2">Isi 0 jika produk siap kirim. Selain itu, pembeli hanya bisa memilih tanggal setelah waktu ini.</p>
               <Kolom label="Berat kirim per satuan (gram)"><input inputMode="numeric" value={d.berat} onChange={(e) => set({ berat: e.target.value })} className="kolom" /></Kolom>
-              <Kolom label="Layanan kirim"><select value={d.layanan} onChange={(e) => set({ layanan: e.target.value })} className="kolom"><option value="semua">Semua layanan</option><option value="sameday">Hanya hari yang sama</option></select></Kolom>
+              <Dropdown label="Layanan kirim" nilai={d.layanan} opsi={[["semua", "Semua layanan"], ["sameday", "Hanya hari yang sama"]]} ubah={(v) => set({ layanan: v })} />
               <label className="flex min-h-11 items-center gap-2.5 text-[15px] font-semibold sm:col-span-2"><input type="checkbox" checked={d.custom} onChange={(e) => set({ custom: e.target.checked })} className="size-5 accent-daun" />Pesanan custom, pakai template pesan khusus</label>
             </div>
           </Kartu>

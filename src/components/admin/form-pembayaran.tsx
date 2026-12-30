@@ -29,7 +29,7 @@ export function FormPembayaran({ awal, qris: qAwal, kunci, demo, toko, situs, tp
                   <Kolom label="Bank" className="flex-[1_1_130px]"><input value={r.bank} onChange={(e) => uR(i, { bank: e.target.value })} className="kolom" /></Kolom>
                   <Kolom label="Nomor rekening" className="flex-[2_1_170px]"><input value={r.nomor} onChange={(e) => uR(i, { nomor: e.target.value })} className="kolom" /></Kolom>
                   <Kolom label="Atas nama" className="flex-[2_1_170px]"><input value={r.atasNama} onChange={(e) => uR(i, { atasNama: e.target.value })} className="kolom" /></Kolom>
-                  {!kunci && <button type="button" aria-label={`Hapus rekening ${r.bank}`} onClick={() => set({ rekening: d.rekening.filter((_, j) => j !== i) })} className="tombol-garis min-h-12"><Trash2 aria-hidden size={17} />Hapus</button>}
+                  {!kunci && <button type="button" aria-label={`Hapus rekening ${r.bank}`} onClick={() => set({ rekening: d.rekening.filter((_, j) => j !== i) })} className="tombol-garis"><Trash2 aria-hidden size={17} />Hapus</button>}
                 </div>
               ))}
               {!kunci && <button type="button" onClick={() => set({ rekening: [...d.rekening, { bank: "", nomor: "", atasNama: "" }] })} className="tombol-garis justify-self-start"><Plus aria-hidden size={18} />Tambah rekening</button>}

@@ -28,7 +28,7 @@ export function Pil({ on, pilih, children }: { on: boolean; pilih: () => void; c
 }
 
 export const KepalaHalaman = ({ judul, children }: { judul: string; children?: ReactNode }) => (
-  <div className="mb-[22px] flex flex-wrap items-center justify-between gap-3"><h1 className="text-[32px]">{judul}</h1><div className="flex flex-wrap items-center gap-2.5">{children}</div></div>
+  <div className="mb-[22px] flex flex-wrap items-center justify-between gap-3"><h1 className="text-[32px]">{judul}</h1><div className="aksi-halaman flex flex-wrap items-center gap-2.5">{children}</div></div>
 );
 
 // Formulir dibuat ulang setelah data baru datang, jadi tanda "Tersimpan" dititipkan di sini.

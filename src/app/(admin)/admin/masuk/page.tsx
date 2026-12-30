@@ -18,7 +18,7 @@ export default async function Masuk() {
         <section className="mt-4 rounded-[18px] bg-adonan px-6 py-[22px]">
           <h2 className="text-[21px]">Mau coba dulu?</h2>
           <p className="mt-1 mb-3.5 text-[15px]">Masuk tanpa kata sandi dan ubah apa saja. Isinya data contoh.</p>
-          <form action={masukDemo}><button className="tombol-garis min-h-12 w-full"><FlaskConical aria-hidden size={18} />Masuk sebagai admin demo</button></form>
+          <form action={masukDemo}><button className="tombol-garis w-full"><FlaskConical aria-hidden size={18} />Masuk sebagai admin demo</button></form>
         </section>
       )}
     </main>
