@@ -5,6 +5,10 @@ import { type ReactNode, useRef, useState } from "react";
 
 type Baris = { k: string };
 
+let urut = 0;
+/** Kunci sementara untuk baris yang belum tersimpan. */
+export const kunciBaru = () => `baru${++urut}`;
+
 /** Daftar yang diurutkan dengan menyeret pegangan. Ketukan membuka tombol naik/turun, dan panah papan ketik juga berfungsi. */
 export function DaftarUrut<T extends Baris>({ isi, ubah, nama, children }: { isi: T[]; ubah: (l: T[]) => void; nama: (x: T) => string; children: (x: T, i: number, pegangan: ReactNode) => ReactNode }) {
   const [kabar, setKabar] = useState("");

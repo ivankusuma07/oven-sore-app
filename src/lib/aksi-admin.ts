@@ -3,32 +3,16 @@ import { createHmac } from "node:crypto";
 import { sql } from "@payloadcms/db-postgres";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { generateExpiredPayloadCookie, generatePayloadCookie, ValidationError } from "payload";
+import { generateExpiredPayloadCookie, generatePayloadCookie } from "payload";
 import { pemilikAsli } from "@/collections/akses";
 import { STATUS } from "@/collections/data";
 import { TEMPLATE } from "@/collections/pengaturan";
-import type { Tampilan } from "@/payload-types";
+import { coba, type Hasil } from "./coba";
 import { MODE_DEMO } from "./demo";
 import { KURIR } from "./kurir";
 import { cms, wajibMasuk } from "./payload";
 import { nomorWa, waValid } from "./pesan";
 import { GagalSopan, samakanStok, transaksi } from "./stok";
-
-export type Hasil = { ok: true; id?: number } | { ok: false; pesan: string };
-
-async function coba(kerja: () => Promise<number | void>): Promise<Hasil> {
-  try {
-    const id = await kerja();
-    return { ok: true, id: id ?? undefined };
-  } catch (e) {
-    if (e instanceof GagalSopan) return { ok: false, pesan: e.message };
-    if (e instanceof ValidationError) return { ok: false, pesan: e.data.errors.map((x) => `${x.path}: ${x.message}`).join(" ") };
-    if ((e as { isPublic?: boolean }).isPublic) return { ok: false, pesan: (e as Error).message };
-    if ((e as { status?: number }).status === 403) return { ok: false, pesan: "Akunmu tidak punya izin untuk mengubah ini." };
-    (await cms()).logger.error(e);
-    return { ok: false, pesan: "Belum tersimpan karena ada gangguan. Coba lagi." };
-  }
-}
 
 async function pasangCookie(token: string) {
   const p = await cms();
@@ -125,7 +109,7 @@ export async function simpanPesanan(id: number, d: UbahPesanan): Promise<Hasil> 
 
 export type IsiProduk = {
   id?: number; nama: string; deskripsi: string; kategori: number; satuan: string; min: string; siap: string; berat: string;
-  layanan: string; custom: boolean; foto: number[];
+  layanan: string; custom: boolean; labelCatatan: string; foto: number[];
   atribut: { nama: string; isi: string; dipilihPembeli: boolean }[];
   varian: { id?: number; nama: string; harga: string; stok: string; stokAwal?: string }[];
 };
@@ -147,7 +131,7 @@ export async function simpanProduk(d: IsiProduk): Promise<Hasil> {
       const data = {
         nama: d.nama.trim(), deskripsi: d.deskripsi, kategori: d.kategori, satuan: d.satuan.trim(), minimumOrder: bulat(d.min, "Minimum order", 1),
         waktuPersiapan: bulat(d.siap, "Waktu membuat"), beratKirim: d.berat.trim() ? bulat(d.berat, "Berat kirim") : null,
-        layananKirim: d.layanan === "sameday" ? ("sameday" as const) : ("semua" as const), custom: d.custom, foto: d.foto,
+        layananKirim: d.layanan === "sameday" ? ("sameday" as const) : ("semua" as const), custom: d.custom, labelCatatan: d.labelCatatan.trim().slice(0, 60) || null, foto: d.foto,
         atribut: d.atribut.filter((a) => a.nama.trim() && a.isi.trim()),
       };
       let slug: string | undefined;
@@ -213,24 +197,6 @@ export async function unggahFoto(form: FormData): Promise<{ ok: true; foto: { id
 }
 
 // Pengaturan
-
-export async function simpanTampilan(d: Pick<Tampilan, "seksi" | "menuHeader">): Promise<Hasil> {
-  const user = await wajibMasuk();
-  return coba(async () => {
-    const p = await cms();
-    const kini = await p.findGlobal({ slug: "tampilan", depth: 0 });
-    // Foto dan butir tidak diubah dari layar ini, jadi diambil dari data yang tersimpan.
-    const seksi = (d.seksi ?? []).map((s) => {
-      const lama = (kini.seksi ?? []).find((x) => x.id === s.id);
-      return { ...lama, jenis: s.jenis, judul: s.judul, isi: s.isi, tampil: s.tampil };
-    });
-    const menuHeader = (d.menuHeader ?? []).map((m) => {
-      if (!m.label.trim() || !/^(\/|https:\/\/)/.test(m.tujuan)) throw new GagalSopan("Setiap menu perlu nama dan tujuan yang diawali / atau https://");
-      return { label: m.label.trim(), tujuan: m.tujuan.trim(), tampil: m.tampil };
-    });
-    await p.updateGlobal({ slug: "tampilan", data: { seksi, menuHeader }, user, overrideAccess: false });
-  });
-}
 
 export async function simpanTemplate(d: Record<string, string>): Promise<Hasil> {
   const user = await wajibMasuk();

@@ -1,8 +1,8 @@
 "use client";
-import { Check, LoaderCircle, Save } from "lucide-react";
+import { Check, LoaderCircle, Lock, Save, Trash2 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
-import type { Hasil } from "@/lib/aksi-admin";
+import type { Hasil } from "@/lib/coba";
 
 export function Saklar({ on, ubah, label, mati }: { on: boolean; ubah: (b: boolean) => void; label: string; mati?: boolean }) {
   return (
@@ -35,7 +35,7 @@ export const KepalaHalaman = ({ judul, children }: { judul: string; children?: R
 let terakhir = { jalur: "", waktu: 0 };
 
 /** Menyimpan lewat server, menunjukkan hasilnya, dan mengingatkan jika halaman ditutup sebelum disimpan. */
-export function useSimpan<T>(nilai: T, kirim: () => Promise<Hasil>, sesudah?: (h: Extract<Hasil, { ok: true }>) => void) {
+export function useSimpan<T>(nilai: T, kirim: () => Promise<Hasil>, sesudah?: (h: Extract<Hasil, { ok: true }>) => string) {
   const router = useRouter();
   const jalur = usePathname();
   const [tunggu, mulai] = useTransition();
@@ -53,7 +53,9 @@ export function useSimpan<T>(nilai: T, kirim: () => Promise<Hasil>, sesudah?: (h
   const simpan = () => mulai(async () => {
     const h = await kirim().catch((): Hasil => ({ ok: false, pesan: "Server tidak terjangkau. Periksa koneksi, lalu simpan lagi." }));
     setHasil(h);
-    if (h.ok) { tersimpan.current = kini; terakhir = { jalur: h.id && sesudah ? `/admin/produk/${h.id}` : jalur, waktu: Date.now() }; if (sesudah) sesudah(h); else router.refresh(); }
+    if (h.ok) { tersimpan.current = kini; const tuju = sesudah?.(h); terakhir = { jalur: tuju ?? jalur, waktu: Date.now() };
+      // Tombol tetap menunggu sampai data baru tampil, supaya baris baru tidak tersimpan dua kali.
+      mulai(() => { if (tuju) router.push(tuju); else router.refresh(); }); }
   });
   const sudah = hasil?.ok && !berubah;
   return {
@@ -67,4 +69,25 @@ export function useSimpan<T>(nilai: T, kirim: () => Promise<Hasil>, sesudah?: (h
       </>
     ),
   };
+}
+
+export const Terkunci = ({ children }: { children: ReactNode }) => (
+  <p className="mb-4 flex items-center gap-2.5 rounded-xl bg-adonan px-4 py-3"><Lock aria-hidden size={18} className="flex-none" />{children}</p>
+);
+
+/** Tombol hapus yang bertanya dulu di tempat yang sama. */
+export function TombolHapus({ teks, tanya, hapus, ke }: { teks: string; tanya: string; hapus: () => Promise<Hasil>; ke: string }) {
+  const router = useRouter();
+  const [yakin, setYakin] = useState(false);
+  const [pesan, setPesan] = useState("");
+  const [tunggu, mulai] = useTransition();
+  if (!yakin) return <button type="button" className="tombol-garis justify-self-start text-beri" onClick={() => setYakin(true)}><Trash2 aria-hidden />{teks}</button>;
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <span className="font-semibold">{tanya}</span>
+      <button type="button" disabled={tunggu} className="tombol bg-beri" onClick={() => mulai(async () => { const h = await hapus().catch((): Hasil => ({ ok: false, pesan: "Server tidak terjangkau. Coba lagi." })); if (h.ok) router.push(ke); else setPesan(h.pesan); })}>Ya, hapus</button>
+      <button type="button" disabled={tunggu} className="tombol-garis" onClick={() => { setYakin(false); setPesan(""); }}>Batal</button>
+      {pesan && <p role="alert" className="w-full font-semibold text-beri">{pesan}</p>}
+    </div>
+  );
 }
