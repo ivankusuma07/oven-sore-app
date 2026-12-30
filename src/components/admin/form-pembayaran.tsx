@@ -1,11 +1,11 @@
 "use client";
-import { Lock, Plus, QrCode, Trash2 } from "lucide-react";
+import { Plus, QrCode, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { type IsiPembayaran, simpanPembayaran, unggahFoto } from "@/lib/aksi-admin";
 import { susunInfoBayar } from "@/lib/pesan";
-import { Kartu, KepalaHalaman, Kolom, Saklar, useSimpan } from "./ui";
+import { Kartu, KepalaHalaman, Kolom, Saklar, Terkunci, useSimpan } from "./ui";
 
-export function FormPembayaran({ awal, qris: qAwal, kunci, demo, toko, situs, tpl }: { awal: Omit<IsiPembayaran, "qris">; qris: { id: number; url: string } | null; kunci: boolean; demo: boolean; toko: string; situs: string; tpl: string }) {
+export function FormPembayaran({ awal, qris: qAwal, kunci, demo, toko, situs, tpl, riwayat }: { riwayat: { id: number; waktu: string; oleh: string; ringkasan: string }[]; awal: Omit<IsiPembayaran, "qris">; qris: { id: number; url: string } | null; kunci: boolean; demo: boolean; toko: string; situs: string; tpl: string }) {
   const [d, setD] = useState(awal);
   const [q, setQ] = useState(qAwal);
   const [pesan, setPesan] = useState("");
@@ -19,7 +19,7 @@ export function FormPembayaran({ awal, qris: qAwal, kunci, demo, toko, situs, tp
     <>
       <KepalaHalaman judul="Pembayaran">{bolehDp && tombol()}</KepalaHalaman>
       {galat}
-      {kunci && <p className="mb-4 flex items-center gap-2.5 rounded-xl bg-adonan px-4 py-3"><Lock aria-hidden size={18} className="flex-none" />Rekening dan QRIS hanya bisa diubah oleh pemilik toko.</p>}
+      {kunci && <Terkunci>Rekening dan QRIS hanya bisa diubah oleh pemilik toko.</Terkunci>}
       <div className="grid items-start gap-[26px] xl:grid-cols-[1fr_360px]">
         <div className="grid min-w-0 gap-5">
           <Kartu judul="Rekening bank">
@@ -53,6 +53,14 @@ export function FormPembayaran({ awal, qris: qAwal, kunci, demo, toko, situs, tp
               <Kolom label="Batas waktu bayar (jam)"><input inputMode="numeric" value={d.batasJam} onChange={(e) => set({ batasJam: e.target.value })} className="kolom" /></Kolom>
             </fieldset>
           </Kartu>
+          {!kunci && (
+            <Kartu judul="Riwayat perubahan" ket="Setiap perubahan rekening dan QRIS tercatat di sini.">
+              <ul className="[&>li]:border-t [&>li]:border-garis">
+                {riwayat.map((r) => <li key={r.id} className="py-3 text-[15px]"><strong>{r.waktu}</strong> <span className="break-all text-redup">{r.oleh}</span><p className="mt-1 break-words whitespace-pre-line">{r.ringkasan}</p></li>)}
+              </ul>
+              {!riwayat.length && <p className="text-redup">Belum ada perubahan.</p>}
+            </Kartu>
+          )}
         </div>
         <aside><h2 className="mb-2.5 text-[16px]">Contoh pesan ke pembeli</h2><div className="rounded-[18px_18px_4px_18px] bg-[#e2f5e7] p-4 text-[15px] break-words whitespace-pre-line">{contoh}</div><p className="mt-3 text-[14px] text-redup">Kalimatnya bisa diubah di Template WhatsApp.</p></aside>
       </div>

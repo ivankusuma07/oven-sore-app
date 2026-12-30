@@ -1,4 +1,6 @@
 import "server-only";
+import type { Media, Tampilan } from "@/payload-types";
+import type { FotoIsi, MenuIsi, SeksiIsi } from "./jenis-seksi";
 import { fotoDari } from "./katalog";
 import { cms, wajibMasuk } from "./payload";
 import { rupiah } from "./pesan";
@@ -26,3 +28,22 @@ export async function kategoriAdmin() {
   const { docs } = await (await cms()).find({ collection: "kategori", user, overrideAccess: false, pagination: false, sort: "urutan", depth: 0 });
   return docs.map((k) => ({ id: k.id, nama: k.nama }));
 }
+
+/** Isi section dalam bentuk yang dipakai editor. */
+export const seksiAdmin = (l: Tampilan["seksi"]): SeksiIsi[] =>
+  (l ?? []).map((s, i) => ({
+    k: s.id ?? `s${i}`, jenis: s.jenis, judul: s.judul ?? "", isi: s.isi ?? "", tampil: s.tampil !== false, video: s.video ?? "",
+    foto: (s.foto ?? []).map(fotoAdmin).filter((f) => f !== null),
+    produk: (s.produk ?? []).map((x) => (typeof x === "object" ? x.id : x)),
+    butir: (s.butir ?? []).map((b, j) => ({ k: b.id ?? `b${j}`, judul: b.judul, isi: b.isi ?? "" })),
+  }));
+export const menuAdmin = (l: Tampilan["menuHeader"], awalan: string): MenuIsi[] =>
+  (l ?? []).map((m, i) => ({ k: `${awalan}${i}`, label: m.label, tujuan: m.tujuan, tampil: m.tampil !== false }));
+export const fotoAdmin = (m: number | Media | null | undefined): FotoIsi | null => (m && typeof m === "object" ? { id: m.id, url: fotoDari(m)?.sedang ?? "" } : null);
+
+export async function pilihanProduk() {
+  const user = await wajibMasuk();
+  const { docs } = await (await cms()).find({ collection: "produk", user, overrideAccess: false, pagination: false, sort: "nama", depth: 0 });
+  return docs.map((x) => [x.id, x.nama] as const);
+}
+export type PilihanProduk = Awaited<ReturnType<typeof pilihanProduk>>;

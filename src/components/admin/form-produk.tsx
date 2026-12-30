@@ -1,45 +1,25 @@
 "use client";
-import { ArrowLeft, ImagePlus, LoaderCircle, Plus, Star, Trash2, X } from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { hapusProduk, type IsiProduk, simpanProduk, unggahFoto } from "@/lib/aksi-admin";
+import { hapusProduk, type IsiProduk, simpanProduk } from "@/lib/aksi-admin";
 import { rupiah } from "@/lib/pesan";
 import { Dropdown } from "../dropdown";
-import { Kartu, KepalaHalaman, Kolom, useSimpan } from "./ui";
+import { FotoPilih } from "./foto-pilih";
+import { Kartu, KepalaHalaman, Kolom, TombolHapus, useSimpan } from "./ui";
 
 type F = { id: number; url: string };
 
 export function FormProduk({ awal, foto: fotoAwal, kategori }: { awal: IsiProduk; foto: F[]; kategori: { id: number; nama: string }[] }) {
-  const router = useRouter();
   const [d, setD] = useState(awal);
   const [foto, setFoto] = useState(fotoAwal);
-  const [unggah, setUnggah] = useState(false);
-  const [pesan, setPesan] = useState("");
-  const [yakin, setYakin] = useState(false);
-  const set = (x: Partial<IsiProduk>) => setD({ ...d, ...x });
+  const set = (x: Partial<IsiProduk>) => setD((y) => ({ ...y, ...x }));
   const isi = { ...d, foto: foto.map((f) => f.id) };
-  const { tombol, galat } = useSimpan(isi, () => simpanProduk(isi), awal.id ? undefined : (h) => router.push(`/admin/produk/${h.id}`));
+  const { tombol, galat } = useSimpan(isi, () => simpanProduk(isi), awal.id ? undefined : (h) => `/admin/produk/${h.id}`);
   const ubahV = (i: number, x: Partial<IsiProduk["varian"][number]>) => set({ varian: d.varian.map((v, j) => (j === i ? { ...v, ...x } : v)) });
   const ubahA = (i: number, x: Partial<IsiProduk["atribut"][number]>) => set({ atribut: d.atribut.map((v, j) => (j === i ? { ...v, ...x } : v)) });
   const harga = d.varian.map((v) => Number(v.harga)).filter(Boolean);
   const siap = Number(d.siap) || 0;
-
-  async function pilihFoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const berkas = [...(e.target.files ?? [])];
-    e.target.value = "";
-    if (!berkas.length) return;
-    setUnggah(true); setPesan("");
-    // Satu per satu, supaya foto besar dari HP tidak melewati batas ukuran kiriman.
-    for (const b of berkas) {
-      const form = new FormData();
-      form.append("foto", b); form.append("alt", d.nama || "Foto produk");
-      const h = await unggahFoto(form).catch(() => ({ ok: false as const, pesan: "Foto gagal diunggah. Coba lagi." }));
-      if (h.ok) setFoto((l) => [...l, ...h.foto]);
-      else { setPesan(h.pesan); break; }
-    }
-    setUnggah(false);
-  }
 
   return (
     <>
@@ -48,23 +28,7 @@ export function FormProduk({ awal, foto: fotoAwal, kategori }: { awal: IsiProduk
       <div className="grid items-start gap-[22px] xl:grid-cols-[1fr_290px]">
         <div className="grid min-w-0 gap-[18px]">
           <Kartu judul="Foto">
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
-              {foto.map((f, i) => (
-                <div key={f.id}>
-                  <div className="relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={f.url} alt={`Foto ${i + 1}`} className="aspect-square w-full rounded-xl object-cover" />
-                    <button type="button" aria-label={`Hapus foto ${i + 1}`} onClick={() => setFoto(foto.filter((x) => x.id !== f.id))} className="absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-tinta text-white"><X aria-hidden size={17} /></button>
-                  </div>
-                  {i === 0 ? <span className="text-[14px] text-redup">Foto utama</span> : <button type="button" onClick={() => setFoto([f, ...foto.filter((x) => x.id !== f.id)])} className="flex min-h-9 items-center gap-1 text-[14px] font-semibold"><Star aria-hidden size={14} />Jadikan utama</button>}
-                </div>
-              ))}
-              <label className="grid aspect-square w-full place-content-center justify-items-center gap-1 rounded-xl border-2 border-dashed border-[#b9a496] p-2 text-center text-[15px] font-semibold focus-within:border-daun">
-                {unggah ? <LoaderCircle aria-hidden className="animate-spin" /> : <ImagePlus aria-hidden />}{unggah ? "Mengunggah" : "Unggah foto"}
-                <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={unggah} onChange={pilihFoto} className="sr-only" />
-              </label>
-            </div>
-            {pesan && <p role="alert" className="mt-3 font-semibold text-beri">{pesan}</p>}
+            <FotoPilih banyak foto={foto} alt={d.nama || "Foto produk"} ubah={setFoto} />
           </Kartu>
           <Kartu judul="Informasi produk">
             <div className="grid gap-4">
@@ -111,14 +75,10 @@ export function FormProduk({ awal, foto: fotoAwal, kategori }: { awal: IsiProduk
               <Kolom label="Berat kirim per satuan (gram)"><input inputMode="numeric" value={d.berat} onChange={(e) => set({ berat: e.target.value })} className="kolom" /></Kolom>
               <Dropdown label="Layanan kirim" nilai={d.layanan} opsi={[["semua", "Semua layanan"], ["sameday", "Hanya hari yang sama"]]} ubah={(v) => set({ layanan: v })} />
               <label className="flex min-h-11 items-center gap-2.5 text-[15px] font-semibold sm:col-span-2"><input type="checkbox" checked={d.custom} onChange={(e) => set({ custom: e.target.checked })} className="size-5 accent-daun" />Pesanan custom, pakai template pesan khusus</label>
+              {d.custom && <Kolom label="Nama kolom catatan pembeli" className="sm:col-span-2"><input value={d.labelCatatan} onChange={(e) => set({ labelCatatan: e.target.value })} placeholder="Tulisan di kue" className="kolom" /></Kolom>}
             </div>
           </Kartu>
-          {awal.id && (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {yakin ? <><span className="font-semibold">Hapus {awal.nama} dan semua variannya?</span><button type="button" className="tombol bg-beri" onClick={async () => { const h = await hapusProduk(awal.id!); if (h.ok) router.push("/admin/produk"); else setPesan(h.pesan); }}>Ya, hapus</button><button type="button" className="tombol-garis" onClick={() => setYakin(false)}>Batal</button></>
-                : <button type="button" className="tombol-garis text-beri" onClick={() => setYakin(true)}><Trash2 aria-hidden size={17} />Hapus produk</button>}
-            </div>
-          )}
+          {awal.id && <TombolHapus teks="Hapus produk" tanya={`Hapus ${awal.nama} dan semua variannya?`} hapus={() => hapusProduk(awal.id!)} ke="/admin/produk" />}
         </div>
         <aside className="max-w-[340px]">
           <h2 className="mb-2.5 text-[16px]">Yang dilihat pembeli</h2>

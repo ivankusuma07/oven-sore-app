@@ -15,12 +15,11 @@ const e = process.env;
 export default buildConfig({
   secret: e.PAYLOAD_SECRET || "",
   serverURL: SITUS,
-  routes: { admin: "/cms" },
   graphQL: { disable: true },
   admin: {
     user: Pengguna.slug,
-    importMap: { baseDir: dir, importMapFile: path.join(dir, "app/(payload)/cms/importMap.js") },
-    meta: { titleSuffix: " | Oven Sore" },
+    // Panel bawaan Payload tidak dipasang. Semua pengaturan ada di /admin.
+    importMap: { autoGenerate: false },
   },
   collections: [Kategori, Halaman, Produk, Varian, Media, PermintaanOrder, Pengguna, RiwayatPembayaran],
   globals: [Toko, Tampilan, TemplateWa, Pembayaran, Pengiriman],

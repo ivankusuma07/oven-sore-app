@@ -19,7 +19,7 @@ export default async function Ubah({ params }: { params: Promise<{ id: string }>
   return (
     <FormProduk key={v.docs.map((x) => `${x.id}:${x.updatedAt}`).join() + p.updatedAt} kategori={kategori} foto={foto} awal={{
       id, nama: p.nama, deskripsi: p.deskripsi ?? "", kategori: typeof p.kategori === "object" ? p.kategori.id : p.kategori, satuan: p.satuan, min: String(p.minimumOrder), siap: String(p.waktuPersiapan),
-      berat: p.beratKirim ? String(p.beratKirim) : "", layanan: p.layananKirim ?? "semua", custom: !!p.custom, foto: foto.map((f) => f.id),
+      berat: p.beratKirim ? String(p.beratKirim) : "", layanan: p.layananKirim ?? "semua", custom: !!p.custom, labelCatatan: p.labelCatatan ?? "", foto: foto.map((f) => f.id),
       atribut: (p.atribut ?? []).map((a) => ({ nama: a.nama, isi: a.isi, dipilihPembeli: !!a.dipilihPembeli })),
       varian: v.docs.map((x) => ({ id: x.id, nama: x.nama, harga: String(x.harga), stok: x.stok == null ? "" : String(x.stok), stokAwal: x.stok == null ? "" : String(x.stok) })),
     }} />
