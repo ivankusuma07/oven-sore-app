@@ -17,7 +17,7 @@ npm run dev
 | Alamat | Isi |
 | --- | --- |
 | `/` | Website pembeli |
-| `/admin` | Admin toko: pesanan, produk, kategori, tampilan, halaman, pengiriman, pembayaran, template WhatsApp, pengaturan toko, dan pengguna |
+| `/admin` | Admin toko: pesanan, laporan, produk, kategori, tampilan, halaman, pengiriman, pembayaran, template WhatsApp, pengaturan toko, dan pengguna |
 
 Perintah lain: `npm test`, `npm run typecheck`, `npm run build`. Setelah mengubah koleksi, jalankan `npm run types` dan `npm run migrate:create nama`.
 

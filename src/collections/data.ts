@@ -184,6 +184,9 @@ export const PermintaanOrder: CollectionConfig = {
     { name: "kurir", type: "text" },
     { name: "estimasiTotal", type: "number", required: true },
     { name: "jumlahDibayar", type: "number", defaultValue: 0 },
+    // Kapan pesanan menjadi penjualan, dan setiap uang yang masuk atau dikembalikan. Dipakai laporan.
+    { name: "dibayarPada", type: "date", index: true },
+    { name: "kas", type: "array", fields: [{ name: "tanggal", type: "date", required: true, index: true }, { name: "jumlah", type: "number", required: true }] },
     { name: "nomorResi", type: "text", index: true },
     { name: "status", type: "select", required: true, defaultValue: "baru", index: true, options: [...STATUS] },
     { name: "catatanAdmin", type: "textarea" },

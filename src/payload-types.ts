@@ -368,6 +368,14 @@ export interface PermintaanOrder {
   kurir?: string | null;
   estimasiTotal: number;
   jumlahDibayar?: number | null;
+  dibayarPada?: string | null;
+  kas?:
+    | {
+        tanggal: string;
+        jumlah: number;
+        id?: string | null;
+      }[]
+    | null;
   nomorResi?: string | null;
   status: 'baru' | 'dihubungi' | 'dibayar' | 'dikirim' | 'selesai' | 'batal';
   catatanAdmin?: string | null;
@@ -686,6 +694,14 @@ export interface PermintaanOrderSelect<T extends boolean = true> {
   kurir?: T;
   estimasiTotal?: T;
   jumlahDibayar?: T;
+  dibayarPada?: T;
+  kas?:
+    | T
+    | {
+        tanggal?: T;
+        jumlah?: T;
+        id?: T;
+      };
   nomorResi?: T;
   status?: T;
   catatanAdmin?: T;

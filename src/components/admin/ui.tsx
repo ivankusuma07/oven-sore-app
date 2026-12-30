@@ -59,6 +59,7 @@ export function useSimpan<T>(nilai: T, kirim: () => Promise<Hasil>, sesudah?: (h
   });
   const sudah = hasil?.ok && !berubah;
   return {
+    berubah,
     galat: hasil && !hasil.ok ? <p role="alert" className="mb-4 rounded-xl bg-[#f6dfe2] px-4 py-3 font-semibold text-beri">{hasil.pesan}</p> : null,
     tombol: (teks = "Simpan", selesai = "Tersimpan") => (
       <>

@@ -10,6 +10,7 @@ import { TEMPLATE } from "@/collections/pengaturan";
 import { coba, type Hasil } from "./coba";
 import { MODE_DEMO } from "./demo";
 import { KURIR } from "./kurir";
+import { tanggalJual } from "./laporan";
 import { cms, wajibMasuk } from "./payload";
 import { nomorWa, waValid } from "./pesan";
 import { GagalSopan, samakanStok, transaksi } from "./stok";
@@ -92,11 +93,13 @@ export async function simpanPesanan(id: number, d: UbahPesanan): Promise<Hasil> 
       }));
       if (awal.every((i) => i.jumlah === 0)) throw new GagalSopan("Semua jumlah 0. Kalau pesanannya batal, ubah statusnya ke Batal.");
       const item = await samakanStok(db, status, awal);
-      const ongkir = bulat(d.ongkir, "Ongkir");
+      const ongkir = bulat(d.ongkir, "Ongkir"), dibayar = bulat(d.dibayar, "Sudah dibayar");
+      const kini = new Date().toISOString(), selisih = dibayar - (o.jumlahDibayar ?? 0);
       await p.update({
         collection: "permintaan-order", id, req,
         data: {
-          status, item, ongkir, jumlahDibayar: bulat(d.dibayar, "Sudah dibayar"),
+          status, item, ongkir, jumlahDibayar: dibayar,
+          dibayarPada: tanggalJual(status, o.dibayarPada, kini), ...(selisih && { kas: [...(o.kas ?? []), { tanggal: kini, jumlah: selisih }] }),
           catatanAdmin: String(d.catatan).slice(0, 2000), nomorResi: String(d.resi).trim().toUpperCase().slice(0, 60) || null,
           estimasiTotal: item.reduce((t, i) => t + i.harga * i.jumlah, ongkir),
         },
