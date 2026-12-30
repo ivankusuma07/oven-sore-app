@@ -1,0 +1,12 @@
+# Oven Sore (/opt/oven-sore). Upstream adalah alias "oven-sore-app" di jaringan "edge".
+toko.example.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+	reverse_proxy oven-sore-app:3000
+}

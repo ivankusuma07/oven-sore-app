@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/gabarito";
+
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-judul: "Gabarito Variable", "Trebuchet MS", sans-serif;
+  --color-latar: #fdf8f1;
+  --color-tinta: #2b1810;
+  --color-redup: #6b5549;
+  --color-garis: #eadfd6;
+  --color-tepi: #cdbbae;
+  --color-adonan: #f7e9d6;
+  --color-madu: #f0cf9f;
+  --color-daun: #0a6e40;
+  --color-karamel: var(--utama, #e2a964);
+  --color-beri: var(--aksen, #8f2438);
+}
+
+@layer base {
+  html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-latar); color: var(--color-tinta); font-size: 16px; line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--font-judul); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+  button, [role="button"], summary, label:has(input[type="radio"]), label:has(input[type="file"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-daun); outline-offset: 3px; }
+  ::selection { background: var(--color-madu); }
+}
+
+@utility kolom {
+  width: 100%; min-height: 48px; padding: 11px 14px; border: 1.5px solid var(--color-tepi); border-radius: 12px;
+  background: #fff; color: var(--color-tinta); font-size: 16px; font-weight: 500; line-height: 1.4;
+  &::placeholder { color: #8d7668; }
+  &[aria-invalid="true"] { border-color: var(--color-beri); }
+  &:disabled { background: var(--color-latar); color: var(--color-redup); }
+}
+@utility tombol {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px;
+  border-radius: 12px; background: var(--color-tinta); color: #fff; font-weight: 700; font-size: 16px; text-align: center;
+  transition: background-color .15s, transform .15s;
+  &:active { transform: scale(.97); }
+  &:disabled { opacity: .55; }
+}
+@utility tombol-garis {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1.5px solid var(--color-tepi); border-radius: 12px; background: #fff; color: var(--color-tinta); font-weight: 600; font-size: 15px; text-align: center;
+  transition: background-color .15s, transform .15s;
+  &:hover { background: var(--color-latar); }
+  &:active { transform: scale(.97); }
+  &:disabled { opacity: .55; }
+}
+@utility kartu { border: 1px solid var(--color-garis); border-radius: 18px; background: #fff; }
+@utility lencana { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; }

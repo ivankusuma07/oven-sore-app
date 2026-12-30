@@ -1,0 +1,50 @@
+# Oven Sore di server bersama. Dipasang di /opt/oven-sore; port 80/443 dan HTTPS diurus edge-caddy.
+name: oven-sore
+
+services:
+  app:
+    image: oven-sore:${TAG:?isi TAG di .env}
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      DATABASE_URL: postgres://ovensore:${POSTGRES_PASSWORD}@db:5432/ovensore
+    volumes: ["media:/app/media"]
+    depends_on: { db: { condition: service_healthy } }
+    mem_limit: 900m
+    cpus: 1.5
+    networks:
+      internal:
+      edge: { aliases: [oven-sore-app] }
+    logging: &log { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: ovensore, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}", POSTGRES_DB: ovensore }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ovensore"], interval: 5s, retries: 20 }
+    mem_limit: 400m
+    networks: [internal]
+    logging: *log
+
+  # Cadangan harian database dan foto ke ./backups, disimpan 14 hari.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { PGHOST: db, PGUSER: ovensore, PGPASSWORD: "${POSTGRES_PASSWORD}", PGDATABASE: ovensore }
+    # nocopy dan urutan start menjaga volume foto tetap milik aplikasi, bukan diisi dari image ini.
+    volumes: ["./backups:/backups", "./backup.sh:/backup.sh:ro", { type: volume, source: media, target: /foto, read_only: true, volume: { nocopy: true } }]
+    entrypoint: ["sh", "-c", "while true; do sh /backup.sh; sleep 86400; done"]
+    init: true
+    depends_on: { app: { condition: service_healthy } }
+    mem_limit: 200m
+    networks: [internal]
+    logging: *log
+
+volumes:
+  db:
+  media:
+
+networks:
+  internal:
+  edge: { external: true }
