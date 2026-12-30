@@ -110,6 +110,8 @@ export async function isiContoh(p: Payload) {
     ["Bagas", "6281234567891", 2, 1, "", "", 0, "baru", 0, [["Kue Kering", "Nastar", 3]]],
     ["Rina", "6281234567890", 1, 3, "Coblong, Kota Bandung", "Jl. Contoh No. 12, RT 03/RW 05, dekat taman", 22000, "baru", 0, [["Cookies Campur", "Isi 12", 2], ["Kue Ulang Tahun Custom", "20 cm", 1, 'tulisan "Selamat ulang tahun, Dimas"']]],
   ];
+  await isiRiwayat(p, varian);
+
   const KURIR: Record<number, string> = { 10000: "SiCepat Regular", 11000: "JNE REG", 22000: "AnterAja Same Day" };
   for (const [i, [nama, nomorWhatsapp, jam, hari, kecamatan, almt, ongkir, status, dibayar, isi]] of pesanan.entries()) {
     const item = isi.map(([n, v, jumlah, catatan]) => {
@@ -121,8 +123,30 @@ export async function isiContoh(p: Payload) {
     await p.create({ collection: "permintaan-order", data: {
       nomor: `OS-${String(136 + i).padStart(4, "0")}`, kunci: `contoh-${i}`, nama, nomorWhatsapp, tanggal: tambahHari(hariIni(), hari),
       pengiriman: kecamatan ? "antar" : "ambil", kecamatan, alamat: almt, item, ongkir, kurir: KURIR[ongkir], estimasiTotal: item.reduce((t, x) => t + x.harga * x.jumlah, ongkir),
-      jumlahDibayar: dibayar, status: status as "baru", nomorResi: status === "dikirim" ? "CONTOH-0138" : undefined,
-      createdAt: new Date(Date.now() - jam * 3600e3).toISOString(),
+      jumlahDibayar: dibayar, status: status as "baru", ...(dibayar && { dibayarPada: lalu(jam - 1), kas: [{ tanggal: lalu(jam - 1), jumlah: dibayar }] }), nomorResi: status === "dikirim" ? "CONTOH-0138" : undefined,
+      createdAt: lalu(jam),
+    } });
+  }
+}
+
+const lalu = (jam: number) => new Date(Date.now() - jam * 3600e3).toISOString();
+
+/** Pesanan selesai selama dua bulan terakhir, supaya menu Laporan di demo berisi. Angkanya tetap, bukan acak. */
+async function isiRiwayat(p: Payload, varian: Record<string, number>) {
+  const NAMA = ["Ayu", "Budi", "Citra", "Dimas", "Eka", "Fajar", "Gita", "Hendra", "Intan", "Joko"];
+  const BELI: [string, string][] = [["Cookies Campur", "Isi 12"], ["Brownies", "Original"], ["Kue Kering", "Nastar"], ["Cookies Campur", "Isi 6"], ["Kue Cokelat", "16 cm"], ["Brownies", "Topping"], ["Cookies Toples", "Isi 15"], ["Kue Raspberry", "16 cm"], ["Cookies Campur", "Isi 12"], ["Kue Kering", "Kastengel"]];
+  const N = 40;
+  for (let i = 0; i < N; i++) {
+    const hari = Math.round(((N - i) * 58) / N) + 2, antar = i % 3 === 0, ongkir = antar ? 10000 : 0;
+    const item = [BELI[(i * 7) % 10], ...(i % 4 === 1 ? [BELI[(i * 3 + 2) % 10]] : [])].map(([n, v], j) => {
+      const x = PRODUK.find((q) => q.nama === n)!, q = x.v.find((y) => y[0] === v)!;
+      return { varianId: varian[`${n}/${v}`], slug: n.toLowerCase().replaceAll(" ", "-"), nama: n, varian: v, satuan: x.satuan, harga: q[1], jumlah: ((i * 5 + j) % 3) + 1, preorder: x.siap > 0, stokDiambil: 0 };
+    });
+    const total = item.reduce((t, x) => t + x.harga * x.jumlah, ongkir), bayar = lalu(hari * 24 - 3);
+    await p.create({ collection: "permintaan-order", data: {
+      nomor: `OS-${String(96 + i).padStart(4, "0")}`, kunci: `riwayat-${i}`, nama: NAMA[(i * 3) % 10], nomorWhatsapp: `62812000000${String(i).padStart(2, "0")}`, tanggal: tambahHari(hariIni(), 1 - hari),
+      pengiriman: antar ? "antar" : "ambil", kecamatan: antar ? "Lengkong, Kota Bandung" : "", alamat: antar ? `Jl. Contoh No. ${i + 1}` : "", item, ongkir, kurir: antar ? "SiCepat Regular" : undefined,
+      estimasiTotal: total, jumlahDibayar: total, status: "selesai", dibayarPada: bayar, kas: [{ tanggal: bayar, jumlah: total }], createdAt: lalu(hari * 24),
     } });
   }
 }

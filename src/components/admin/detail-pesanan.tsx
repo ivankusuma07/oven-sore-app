@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, MessageCircle, Minus, Plus, ReceiptText } from "lucide-react";
+import { ArrowLeft, FileText, MessageCircle, Minus, Plus, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { simpanPesanan } from "@/lib/aksi-admin";
@@ -11,13 +11,13 @@ import { Kartu, KepalaHalaman, Kolom, Pil, useSimpan } from "./ui";
 
 const angka = (s: string) => Number(s.replace(/\D/g, "")) || 0;
 
-export function DetailPesanan({ o, toko, situs, tplBayar, aturan }: { o: PermintaanOrder; toko: string; situs: string; tplBayar: string; aturan: AturanBayar }) {
+export function DetailPesanan({ o, toko, situs, tplBayar, aturan, invoice }: { invoice: boolean; o: PermintaanOrder; toko: string; situs: string; tplBayar: string; aturan: AturanBayar }) {
   const [s, setS] = useState({
     status: o.status as string, n: o.item.map((i) => i.jumlah), ongkir: String(o.ongkir ?? 0), dibayar: String(o.jumlahDibayar ?? 0), catatan: o.catatanAdmin ?? "", resi: o.nomorResi ?? "",
   });
   const set = (x: Partial<typeof s>) => setS({ ...s, ...x });
   const total = o.item.reduce((t, i, k) => t + i.harga * s.n[k], angka(s.ongkir));
-  const { tombol, galat } = useSimpan(s, () => simpanPesanan(o.id, {
+  const { tombol, galat, berubah } = useSimpan(s, () => simpanPesanan(o.id, {
     status: s.status, jumlah: o.item.map((i, k) => ({ id: i.id!, n: s.n[k] })), ongkir: angka(s.ongkir), dibayar: angka(s.dibayar), catatan: s.catatan, resi: s.resi, versi: o.updatedAt,
   }));
   const pesanBayar = susunInfoBayar(tplBayar, { toko, nama: o.nama, nomor: o.nomor || "", total, adaPreorder: o.item.some((i, k) => i.preorder && s.n[k] > 0), situs }, aturan);
@@ -68,6 +68,9 @@ export function DetailPesanan({ o, toko, situs, tplBayar, aturan }: { o: Permint
           <dl className="grid gap-3">{data.map(([k, v]) => <div key={k}><dt className="text-[14px] text-redup">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>)}</dl>
           <a href={linkWa(o.nomorWhatsapp, `Halo ${o.nama}, ini ${toko}. Kami menghubungi tentang pesanan ${o.nomor}.`)} target="_blank" rel="noopener" className="tombol mt-[18px] w-full bg-daun"><MessageCircle aria-hidden size={19} />Buka chat WhatsApp</a>
           <a href={linkWa(o.nomorWhatsapp, pesanBayar)} target="_blank" rel="noopener" className="tombol-garis mt-2.5 w-full"><ReceiptText aria-hidden size={19} />Kirim info pembayaran</a>
+          {invoice && (berubah
+            ? <button type="button" disabled className="tombol-garis mt-2.5 w-full"><FileText aria-hidden />Simpan dulu untuk membuat invoice</button>
+            : <a href={`/admin/pesanan/${o.id}/invoice`} target="_blank" className="tombol-garis mt-2.5 w-full"><FileText aria-hidden />Buat invoice</a>)}
           <details className="mt-3"><summary className="flex min-h-11 items-center text-[15px] font-semibold">Lihat isi info pembayaran</summary><div className="rounded-[16px_16px_4px_16px] bg-[#e2f5e7] p-3.5 text-[15px] break-words whitespace-pre-line">{pesanBayar}</div></details>
         </Kartu>
       </div>
